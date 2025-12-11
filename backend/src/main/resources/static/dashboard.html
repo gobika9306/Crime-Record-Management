@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard — Crime Record Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Bootstrap Icons for clearer UI glyphs -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  </head>
+  <body class="bg-light">
+    <!-- Role-aware navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+      <div class="container-fluid">
+        <a class="navbar-brand d-flex align-items-center" href="index.html">
+          <svg class="brand-logo me-2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+            <path d="M12 2l7 4v6c0 5-3.8 9.7-7 12-3.2-2.3-7-7-7-12V6l7-4z"/>
+            <path d="M12 8l1.2 2.5L16 11l-2.2 1.5L13.5 15 12 13.5 10.5 15 11.2 12.5 9 11l2.8-.5L12 8z"/>
+          </svg>
+          <span class="brand-text">Crime Record Management System</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto" id="mainNav">
+            <li class="nav-item"><a class="nav-link active" href="dashboard.html">Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link" href="records.html"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" class="me-1" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 1.5A1.5 1.5 0 0 0 2.5 3v10A1.5 1.5 0 0 0 4 14.5h8A1.5 1.5 0 0 0 13.5 13V5L9 1.5H4zM9.5 2.5L13 5v8a.5.5 0 0 1-.5.5H4A.5.5 0 0 1 3.5 13V3A.5.5 0 0 1 4 2.5h5.5z"/></svg>Records</a></li>
+            <li class="nav-item" id="navCases"><a class="nav-link" href="cases.html"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" class="me-1" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M9.5 1a1 1 0 0 1 .832.445L11.5 3H14a1 1 0 0 1 1 1v8.5A1.5 1.5 0 0 1 13.5 14H2.5A1.5 1.5 0 0 1 1 12.5V3.5A1.5 1.5 0 0 1 2.5 2H6l.668-1.055A1 1 0 0 1 7.832 0h1.668zM2.5 3a.5.5 0 0 0-.5.5V5h12V3.5a.5.5 0 0 0-.5-.5H10.5L9.832 2H6.168L5.5 3H2.5z"/></svg>Cases</a></li>
+            <li class="nav-item" id="navCriminals" style="display:none;"><a class="nav-link" href="criminal.html"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" class="me-1" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 14s1-1 6-1 6 1 6 1v1H2v-1z"/></svg>Criminals</a></li>
+            <!-- Map removed -->
+            <li class="nav-item" id="navAdmin" style="display:none;"><a class="nav-link" href="admin.html">Admin</a></li>
+            <li class="nav-item"><a class="nav-link" href="#" id="navThemeWrap"><button id="themeToggle" class="btn btn-sm btn-outline-light me-2" title="Toggle theme">🌙</button></a></li>
+            <li class="nav-item"><a class="nav-link" href="#" onclick="logout(); return false;">Logout</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container py-4">
+      <!-- Welcome banner with role badge -->
+      <div class="card mb-3 border-0 shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h1 class="h3 mb-1">Welcome, <span id="userName">User</span></h1>
+            <!-- Quick actions removed — Dashboard is the single view to avoid duplication -->
+
+            <!-- Diagnostics removed -->
+                <span id="roleBadge" class="badge"></span>
+                <span class="text-muted small" id="lastLogin"></span>
+              </div>
+            </div>
+            <div class="text-end">
+              <!-- Header action buttons removed per user request -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      
+
+      <!-- Quick actions removed — Dashboard is the single view to avoid duplication -->
+
+      <!-- Profile tiles removed per request -->
+
+      <!-- Role-specific quick actions -->
+      <div id="roleActions" class="row mb-3" style="display:none;">
+        <!-- Populated by JS based on role (hidden per user request to keep Dashboard as single view) -->
+      </div>
+
+      <div class="card mb-4 shadow-sm quick-access-card">
+        <div class="card-body text-center py-5">
+          <h5 class="card-title mb-4"><i class="bi bi-grid-3x3-gap-fill text-primary me-2"></i>Quick Access</h5>
+
+          <div class="row mb-4 justify-content-center align-items-center gx-5">
+            <div class="col-12 col-md-4 text-center mb-3">
+              <a href="records.html" class="text-decoration-none text-center d-block">
+                <div class="badge-icon mx-auto mb-3" aria-hidden="true">
+                  <svg width="80" height="80" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M32 4 L44 10 L52 24 L44 38 L32 44 L20 38 L12 24 L20 10 Z" stroke="currentColor" stroke-width="2" fill="none" />
+                    <rect x="22" y="22" width="20" height="18" rx="2" stroke="currentColor" stroke-width="2" fill="currentColor" />
+                  </svg>
+                </div>
+                <div class="quick-tile-label">Records</div>
+              </a>
+            </div>
+            <div class="col-12 col-md-4 text-center mb-3">
+              <a href="cases.html" class="text-decoration-none text-center d-block">
+                <div class="badge-icon mx-auto mb-3" aria-hidden="true">
+                  <svg width="80" height="80" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M32 4 L44 10 L52 24 L44 38 L32 44 L20 38 L12 24 L20 10 Z" stroke="currentColor" stroke-width="2" fill="none" />
+                    <circle cx="28" cy="30" r="6" stroke="currentColor" stroke-width="2" fill="none" />
+                  </svg>
+                </div>
+                <div class="quick-tile-label">Cases</div>
+                <div class="mt-2">
+                  <a id="tileNewCase" href="case.html" class="btn btn-sm btn-outline-primary" style="display:none;">+ New Case</a>
+                </div>
+              </a>
+            </div>
+            <div class="col-12 col-md-4 text-center mb-3">
+              <a href="criminal.html" class="text-decoration-none text-center d-block">
+                <div class="badge-icon mx-auto mb-3" aria-hidden="true">
+                  <svg width="80" height="80" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M32 4 L44 10 L52 24 L44 38 L32 44 L20 38 L12 24 L20 10 Z" stroke="currentColor" stroke-width="2" fill="none" />
+                    <circle cx="32" cy="26" r="6" stroke="currentColor" stroke-width="2" fill="currentColor" />
+                  </svg>
+                </div>
+                <div class="quick-tile-label">Criminals</div>
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Search and case-status filters removed per user request -->
+
+      <!-- Case status breakdown (populated by JS) -->
+      <div class="row mb-3">
+        <div class="col-12">
+          <ul id="caseStatusBreakdown" class="list-group list-group-horizontal gap-2" style="border:none;padding-left:0;"></ul>
+        </div>
+      </div>
+
+      <!-- Cases grouped by status: Open / Investigating / Ongoing / Completed -->
+      <div class="row mb-4">
+        <div class="col-md-6 col-lg-3 mb-3">
+          <div class="card shadow-sm h-100" role="button" tabindex="0" aria-label="Open cases" style="cursor:pointer;" onclick="guardedGoToCasesWithFilter('Open')" onkeydown="if(event.key==='Enter'){ guardedGoToCasesWithFilter('Open'); }">
+            <div class="card-body">
+                <h6 class="card-title"><span class="status-pill status-open me-2" aria-hidden="true"><i class="bi bi-folder2-open"></i></span>Open</h6>
+                <div id="casesOpen" class="list-group" style="max-height:260px; overflow:auto;"></div>
+              </div>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3 mb-3">
+          <div class="card shadow-sm h-100" role="button" tabindex="0" aria-label="Investigating cases" style="cursor:pointer;" onclick="guardedGoToCasesWithFilter('Investigating')" onkeydown="if(event.key==='Enter'){ guardedGoToCasesWithFilter('Investigating'); }">
+            <div class="card-body">
+              <h6 class="card-title"><span class="status-pill status-investigating me-2" aria-hidden="true"><i class="bi bi-search"></i></span>Investigating</h6>
+              <div id="casesInvestigating" class="list-group" style="max-height:260px; overflow:auto;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3 mb-3">
+          <div class="card shadow-sm h-100" role="button" tabindex="0" aria-label="Ongoing cases" style="cursor:pointer;" onclick="guardedGoToCasesWithFilter('Ongoing')" onkeydown="if(event.key==='Enter'){ guardedGoToCasesWithFilter('Ongoing'); }">
+            <div class="card-body">
+              <h6 class="card-title"><span class="status-pill status-ongoing me-2" aria-hidden="true"><i class="bi bi-hourglass-split"></i></span>Ongoing</h6>
+              <div id="casesOngoing" class="list-group" style="max-height:260px; overflow:auto;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3 mb-3">
+          <div class="card shadow-sm h-100" role="button" tabindex="0" aria-label="Completed cases" style="cursor:pointer;" onclick="guardedGoToCasesWithFilter('Completed')" onkeydown="if(event.key==='Enter'){ guardedGoToCasesWithFilter('Completed'); }">
+            <div class="card-body">
+              <h6 class="card-title"><span class="status-pill status-completed me-2" aria-hidden="true"><i class="bi bi-check2"></i></span>Completed</h6>
+              <div id="casesCompleted" class="list-group" style="max-height:260px; overflow:auto;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <script src="js/app.js"></script>
+    <script src="js/theme-toggle.js"></script>
+    <script>
+      // Role-based dashboard initialization
+      if (!localStorage.getItem('crm_loggedIn')) {
+        window.location.href = 'login.html';
+      } else {
+        document.addEventListener('DOMContentLoaded', function(){
+          const role = localStorage.getItem('crm_user_role') || 'Officer';
+          const userName = localStorage.getItem('crm_user') || '';
+          
+          // Set welcome message
+          document.getElementById('userName').textContent = userName;
+          
+          // Set role badge with appropriate styling
+          const roleBadge = document.getElementById('roleBadge');
+          if (role === 'Admin') {
+            roleBadge.textContent = 'Administrator';
+            roleBadge.className = 'badge bg-danger';
+          } else if (role === 'Officer') {
+            roleBadge.textContent = 'Officer';
+            roleBadge.className = 'badge bg-warning text-dark';
+          } else {
+            // default to Officer if role is missing/unknown
+            roleBadge.textContent = 'Officer';
+            roleBadge.className = 'badge bg-warning text-dark';
+          }
+
+          // Show/hide navbar items based on role
+          if (role === 'Admin') {
+            document.getElementById('navAdmin').style.display = 'block';
+          }
+          // Show Criminals nav for Officers and Admins
+          if (role === 'Officer' || role === 'Admin') {
+            const navCr = document.getElementById('navCriminals');
+            if (navCr) navCr.style.display = 'block';
+          }
+          
+          // Show New Case button for Officers and Admins (header and tile)
+          if (role === 'Officer' || role === 'Admin') {
+            const newCaseBtn = document.getElementById('newCaseBtn');
+            if (newCaseBtn) newCaseBtn.style.display = 'inline-block';
+            const tileNewCase = document.getElementById('tileNewCase');
+            if (tileNewCase) tileNewCase.style.display = 'inline-block';
+          }
+
+          // Render role-specific quick actions
+          renderRoleActions(role);
+          
+          // Render dashboard data
+          if (typeof window.renderDashboard === 'function') {
+            window.renderDashboard();
+            // Diagnostics removed: no-op
+            // allow clicking the status breakdown items to open filtered cases
+            try {
+              const breakdown = document.getElementById('caseStatusBreakdown');
+              if (breakdown && !breakdown._bound) {
+                breakdown.addEventListener('click', function(ev){
+                  const li = ev.target.closest && ev.target.closest('.case-status-item');
+                  if (!li) return;
+                  const s = li.getAttribute('data-status');
+                  if (s) { guardedGoToCasesWithFilter(s); }
+                });
+                breakdown._bound = true;
+              }
+            } catch(e) { /* ignore */ }
+            // After render, ensure recent lists show a helpful placeholder when empty
+            setTimeout(function(){
+              try {
+                const rec = document.getElementById('recentRecords');
+                const cases = document.getElementById('recentCases');
+                if (rec && rec.innerHTML.trim() === '') {
+                  rec.innerHTML = '<div class="text-muted">No recent records to display.</div>';
+                }
+                if (cases && cases.innerHTML.trim() === '') {
+                  cases.innerHTML = '<div class="text-muted">No recent cases to display.</div>';
+                }
+              } catch(e) { /* ignore */ }
+            }, 150);
+            // Diagnostics UI removed per user preference
+          }
+
+            // Profile tiles removed; no profile population required
+        });
+      }
+
+      function renderRoleActions(role) {
+        const container = document.getElementById('roleActions');
+        let html = '';
+
+        if (role === 'Admin') {
+          html = `
+            <div class="col-md-4 mb-3">
+              <div class="card border-danger">
+                <div class="card-body">
+                  <h6 class="card-title text-danger"><i class="bi bi-shield-lock-fill text-danger me-2"></i>Admin Panel</h6>
+                  <p class="small mb-2">Manage system users and settings</p>
+                  <a href="admin.html" class="btn btn-sm btn-danger">Manage Users</a>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4 mb-3">
+              <div class="card border-primary">
+                <div class="card-body">
+                  <h6 class="card-title text-primary"><i class="bi bi-briefcase-fill text-primary me-2"></i>Case Management</h6>
+                  <p class="small mb-2">Create and manage investigation cases</p>
+                  <a href="cases.html" class="btn btn-sm btn-primary">View Cases</a>
+                  <a href="case.html" class="btn btn-sm btn-outline-primary ms-1">+ New</a>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4 mb-3">
+              <div class="card border-info">
+                <div class="card-body">
+                  <h6 class="card-title text-info"><i class="bi bi-bar-chart-fill text-info me-2"></i>Reports & Analytics</h6>
+                  <p class="small mb-2">View system reports and statistics</p>
+                  <button class="btn btn-sm btn-info text-white" onclick="alert('Reports module coming soon')">View Reports</button>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (role === 'Officer') {
+          html = `
+            <div class="col-md-6 mb-3">
+              <div class="card border-warning">
+                <div class="card-body">
+                  <h6 class="card-title text-warning"><i class="bi bi-journal-check text-warning me-2"></i>My Cases</h6>
+                  <p class="small mb-2">Manage your assigned investigation cases</p>
+                  <a href="cases.html" class="btn btn-sm btn-warning text-dark">View All Cases</a>
+                  <a href="case.html" class="btn btn-sm btn-outline-warning ms-1">+ Create Case</a>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <div class="card border-primary">
+                <div class="card-body">
+                  <h6 class="card-title text-primary"><i class="bi bi-file-earmark-post-fill text-primary me-2"></i>Crime Records</h6>
+                  <p class="small mb-2">Add and review crime records</p>
+                  <a href="records.html" class="btn btn-sm btn-primary">View Records</a>
+                  <a href="crime.html" class="btn btn-sm btn-outline-primary ms-1">+ Add Crime</a>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          html = `
+            <div class="col-md-6 mb-3">
+              <div class="card border-primary">
+                <div class="card-body">
+                  <h6 class="card-title text-primary"><i class="bi bi-file-earmark-plus-fill text-primary me-2"></i>Report a Crime</h6>
+                  <p class="small mb-2">Submit a new crime record to the system</p>
+                  <a href="crime.html" class="btn btn-sm btn-primary">+ Add Crime Record</a>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <div class="card border-secondary">
+                <div class="card-body">
+                  <h6 class="card-title text-secondary"><i class="bi bi-card-list text-secondary me-2"></i>View Records</h6>
+                  <p class="small mb-2">Browse submitted crime records</p>
+                  <a href="records.html" class="btn btn-sm btn-secondary">View All Records</a>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        container.innerHTML = html;
+      }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard — Crime Record Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Bootstrap Icons for clearer UI glyphs -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  </head>
+  <body class="bg-light">
+    <!-- Role-aware navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="index.html">Crime Record Management System</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto" id="mainNav">
+            <li class="nav-item"><a class="nav-link active" href="dashboard.html">Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link" href="records.html">Records</a></li>
+            <li class="nav-item" id="navCases"><a class="nav-link" href="cases.html">Cases</a></li>
+            <li class="nav-item" id="navCriminals" style="display:none;"><a class="nav-link" href="criminal.html">Criminals</a></li>
+            <!-- Map removed -->
+            <li class="nav-item" id="navAdmin" style="display:none;"><a class="nav-link" href="admin.html">Admin</a></li>
+            <li class="nav-item"><a class="nav-link" href="#" onclick="logout(); return false;">Logout</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container py-4">
+      <!-- Welcome banner with role badge -->
+      <div class="card mb-3 border-0 shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h1 class="h3 mb-1">Welcome, <span id="userName">User</span></h1>
+              <div class="d-flex align-items-center gap-2">
+                <span id="roleBadge" class="badge"></span>
+                <span class="text-muted small" id="lastLogin"></span>
+              </div>
+            </div>
+            <div class="text-end">
+              <button class="btn btn-primary" onclick="window.location.href='crime.html'">+ Add Crime Record</button>
+              <button id="newCaseBtn" class="btn btn-outline-primary ms-2" onclick="window.location.href='case.html'" style="display:none;">+ New Case</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick actions removed — Dashboard is the single view to avoid duplication -->
+
+      <!-- Profile tiles removed per request -->
+
+      <!-- Role-specific quick actions -->
+      <div id="roleActions" class="row mb-3" style="display:none;">
+        <!-- Populated by JS based on role (hidden per user request to keep Dashboard as single view) -->
+      </div>
+
+      <div class="card mb-4 shadow-sm">
+        <div class="card-body text-center">
+          <h5 class="card-title mb-3"><i class="bi bi-grid-3x3-gap-fill text-primary me-2"></i>Quick Access</h5>
+          <p class="text-muted small mb-3">Tap a tile to open the corresponding area.</p>
+
+          <div class="row mb-4 justify-content-center">
+            <div class="col-6 col-md-3 text-center mb-3">
+              <a href="dashboard.html" class="text-decoration-none text-center d-block">
+                <div class="badge-icon mx-auto mb-2" aria-hidden="true">
+                  <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M32 4 L44 10 L52 24 L44 38 L32 44 L20 38 L12 24 L20 10 Z" stroke="currentColor" stroke-width="2" fill="none" />
+                    <rect x="22" y="24" width="20" height="12" rx="2" stroke="currentColor" stroke-width="2" fill="currentColor" />
+                    <circle cx="32" cy="20" r="2.5" fill="currentColor" />
+                  </svg>
+                </div>
+                <div class="fw-bold">DASHBOARD</div>
+              </a>
+            </div>
+            <div class="col-6 col-md-3 text-center mb-3">
+              <a href="criminal.html" class="text-decoration-none text-center d-block">
+                <div class="badge-icon mx-auto mb-2" aria-hidden="true">
+                  <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M32 4 L44 10 L52 24 L44 38 L32 44 L20 38 L12 24 L20 10 Z" stroke="currentColor" stroke-width="2" fill="none" />
+                    <circle cx="32" cy="26" r="6" stroke="currentColor" stroke-width="2" fill="currentColor" />
+                    <rect x="22" y="36" width="20" height="6" rx="1" fill="currentColor" />
+                  </svg>
+                </div>
+                <div class="fw-bold">CRIMINALS</div>
+              </a>
+            </div>
+            <div class="col-6 col-md-3 text-center mb-3">
+              <a href="cases.html" class="text-decoration-none text-center d-block">
+                <div class="badge-icon mx-auto mb-2" aria-hidden="true">
+                  <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M32 4 L44 10 L52 24 L44 38 L32 44 L20 38 L12 24 L20 10 Z" stroke="currentColor" stroke-width="2" fill="none" />
+                    <circle cx="28" cy="30" r="6" stroke="currentColor" stroke-width="2" fill="none" />
+                    <path d="M36 36 L46 46" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                  </svg>
+                </div>
+                <div class="fw-bold">CASES</div>
+              </a>
+            </div>
+            <div class="col-6 col-md-3 text-center mb-3">
+              <a href="records.html" class="text-decoration-none text-center d-block">
+                <div class="badge-icon mx-auto mb-2" aria-hidden="true">
+                  <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M32 4 L44 10 L52 24 L44 38 L32 44 L20 38 L12 24 L20 10 Z" stroke="currentColor" stroke-width="2" fill="none" />
+                    <rect x="22" y="22" width="20" height="18" rx="2" stroke="currentColor" stroke-width="2" fill="currentColor" />
+                    <path d="M30 30 L34 34 L38 30" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                  </svg>
+                </div>
+                <div class="fw-bold">RECORDS</div>
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-md-6 mb-2">
+          <div style="position:relative">
+            <input id="recordSearch" class="form-control" placeholder="Search recent records by text, victim name, or case ID..." autocomplete="off" />
+          </div>
+        </div>
+        <div class="col-md-3 mb-2">
+          <select id="caseStatusFilter" class="form-select">
+            <option value="">All case statuses</option>
+            <option>Open</option>
+            <option>Investigating</option>
+            <option>Ongoing</option>
+            <option>Completed</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-3 text-end">
+          <button id="clearDashboardFilters" class="btn btn-sm btn-outline-secondary">Clear filters</button>
+        </div>
+      </div>
+
+      <h6>Recent Records</h6>
+      <div id="recentRecords" class="list-group mb-3" style="max-height:340px; overflow:auto;">
+        <!-- populated by JS -->
+      </div>
+
+      <h6>Recent Cases</h6>
+      <div id="recentCases" class="list-group" style="max-height:340px; overflow:auto;">
+        <!-- populated by JS -->
+      </div>
+
+    </main>
+
+    <script src="js/app.js"></script>
+    <script>
+      // Role-based dashboard initialization
+      if (!localStorage.getItem('crm_loggedIn')) {
+        window.location.href = 'login.html';
+      } else {
+        document.addEventListener('DOMContentLoaded', function(){
+          const role = localStorage.getItem('crm_user_role') || 'Officer';
+          const userName = localStorage.getItem('crm_user') || '';
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</html>  </body>    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>    </script>      }        container.innerHTML = html;        }          `;            </div>              </div>                </div>                  <a href="records.html" class="btn btn-sm btn-secondary">View All Records</a>                  <p class="small mb-2">Browse submitted crime records</p>                  <h6 class="card-title text-secondary"><i class="bi bi-card-list text-secondary me-2"></i>View Records</h6>                <div class="card-body">              <div class="card border-secondary">            <div class="col-md-6 mb-3">            </div>              </div>                </div>                  <a href="crime.html" class="btn btn-sm btn-primary">+ Add Crime Record</a>                  <p class="small mb-2">Submit a new crime record to the system</p>                  <h6 class="card-title text-primary"><i class="bi bi-file-earmark-plus-fill text-primary me-2"></i>Report a Crime</h6>                <div class="card-body">              <div class="card border-primary">            <div class="col-md-6 mb-3">          html = `        } else {          `;            </div>              </div>                </div>                  <a href="crime.html" class="btn btn-sm btn-outline-primary ms-1">+ Add Crime</a>                  <a href="records.html" class="btn btn-sm btn-primary">View Records</a>                  <p class="small mb-2">Add and review crime records</p>                  <h6 class="card-title text-primary"><i class="bi bi-file-earmark-post-fill text-primary me-2"></i>Crime Records</h6>                <div class="card-body">              <div class="card border-primary">            <div class="col-md-6 mb-3">            </div>              </div>                </div>                  <a href="case.html" class="btn btn-sm btn-outline-warning ms-1">+ Create Case</a>                  <a href="cases.html" class="btn btn-sm btn-warning text-dark">View All Cases</a>                  <p class="small mb-2">Manage your assigned investigation cases</p>                  <h6 class="card-title text-warning"><i class="bi bi-journal-check text-warning me-2"></i>My Cases</h6>                <div class="card-body">              <div class="card border-warning">            <div class="col-md-6 mb-3">          html = `        } else if (role === 'Officer') {          `;            </div>              </div>                </div>                  <button class="btn btn-sm btn-info text-white" onclick="alert('Reports module coming soon')">View Reports</button>                  <p class="small mb-2">View system reports and statistics</p>                  <h6 class="card-title text-info"><i class="bi bi-bar-chart-fill text-info me-2"></i>Reports & Analytics</h6>                <div class="card-body">              <div class="card border-info">            <div class="col-md-4 mb-3">            </div>              </div>                </div>                  <a href="case.html" class="btn btn-sm btn-outline-primary ms-1">+ New</a>                  <a href="cases.html" class="btn btn-sm btn-primary">View Cases</a>                  <p class="small mb-2">Create and manage investigation cases</p>                  <h6 class="card-title text-primary"><i class="bi bi-briefcase-fill text-primary me-2"></i>Case Management</h6>                <div class="card-body">              <div class="card border-primary">            <div class="col-md-4 mb-3">            </div>              </div>                </div>                  <a href="admin.html" class="btn btn-sm btn-danger">Manage Users</a>                  <p class="small mb-2">Manage system users and settings</p>                  <h6 class="card-title text-danger"><i class="bi bi-shield-lock-fill text-danger me-2"></i>Admin Panel</h6>                <div class="card-body">              <div class="card border-danger">            <div class="col-md-4 mb-3">          html = `        if (role === 'Admin') {        let html = '';        const container = document.getElementById('roleActions');
+n      function renderRoleActions(role) {      }        });
+n          // Profile tiles removed; no profile population required          }            window.renderDashboard();          if (typeof window.renderDashboard === 'function') {          // Render dashboard data          
+          renderRoleActions(role);          // Render role-specific quick actions          }            document.getElementById('newCaseBtn').style.display = 'inline-block';          if (role === 'Officer' || role === 'Admin') {          // Show New Case button for Officers and Admins          
+          }            if (navCr) navCr.style.display = 'block';            const navCr = document.getElementById('navCriminals');          if (role === 'Officer' || role === 'Admin') {          // Show Criminals nav for Officers and Admins          }            document.getElementById('navAdmin').style.display = 'block';          if (role === 'Admin') {          // Show/hide navbar items based on role          }            roleBadge.className = 'badge bg-warning text-dark';            roleBadge.textContent = 'Officer';            // default to Officer if role is missing/unknown          } else {            roleBadge.className = 'badge bg-warning text-dark';            roleBadge.textContent = 'Officer';          } else if (role === 'Officer') {            roleBadge.className = 'badge bg-danger';            roleBadge.textContent = 'Administrator';          if (role === 'Admin') {          const roleBadge = document.getElementById('roleBadge');          // Set role badge with appropriate styling          
+          document.getElementById('userName').textContent = userName;          // Set welcome message

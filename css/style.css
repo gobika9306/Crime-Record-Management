@@ -1,0 +1,235 @@
+/* Navy / Badge theme (police-style) */
+:root{
+	--navy-900:#0f2433; /* deep navy */
+	--navy-800:#142b3e;
+	--cream-50:#f7f6f2; /* card background */
+	--accent:#cfdbe6; /* light accent */
+	--muted:#94a3b8;
+	--card-border: rgba(8,24,42,0.12);
+	--shadow: 0 8px 24px rgba(2,6,23,0.6);
+}
+body{
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+	background: var(--navy-900);
+
+/* Small brand logo used in navbar */
+.brand-logo {
+	width: 28px;
+	height: 28px;
+	display: inline-block;
+}
+.brand-text { font-weight: 600; }
+	color: var(--cream-50);
+	min-height:100vh;
+}
+
+.navbar{
+	background: linear-gradient(90deg,var(--navy-800), var(--navy-900));
+	border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+.navbar .navbar-brand{ color: var(--cream-50) !important; font-weight:700; letter-spacing:1px; }
+.navbar .nav-link{ color: rgba(255,255,255,0.85); }
+.navbar .nav-link.active{ color: #ffffff; font-weight:600; }
+
+/* Hero-like banner / large title area */
+.hero{ background:transparent; color:var(--cream-50); }
+.hero h1{ font-weight:700; letter-spacing:2px; }
+
+/* Cards become light 'badge' tiles on navy background */
+.card{
+	border-radius:1rem;
+	background: var(--cream-50);
+	color: var(--navy-900);
+	border: 1px solid var(--card-border);
+	box-shadow: var(--shadow);
+}
+
+/* Primary button: navy background, cream text */
+.btn-primary{
+	background: linear-gradient(90deg,var(--navy-800),var(--navy-900));
+	color: var(--cream-50);
+	border: none;
+}
+.btn-primary:hover{ opacity:0.95; }
+.btn-outline-primary{ color: var(--navy-900); background: transparent; border: 1px solid rgba(15,20,30,0.06); }
+
+/* Success button: subtle teal accent */
+.btn-success{ background: linear-gradient(90deg,#2f6f6a,#1f584f); color:var(--cream-50); border:none; }
+
+.crime-item{ border-bottom: 1px solid rgba(15,20,30,0.04); padding:0.75rem 0; }
+.crime-meta{ font-size:0.9rem; color:var(--muted); }
+
+/* Form controls: light background to match cards */
+.form-control, .form-select{ background: #ffffff; border: 1px solid rgba(8,24,42,0.06); color:var(--navy-900); }
+.form-control::placeholder{ color: #718096; }
+
+h1,h3,h4,h6{ color: var(--navy-900); }
+.text-muted{ color: #627a8a !important; }
+
+/* Role/action cards */
+#roleActions .col-md-6, #roleActions .col-md-4{ display:flex; }
+#roleActions .card{ flex:1 1 auto; min-height:150px; display:flex; }
+#roleActions .card .card-body{ display:flex; flex-direction:column; justify-content:space-between; }
+#roleActions .card .card-title{ font-size:1.25rem; font-weight:700; display:flex; align-items:center; }
+
+/* Status badges for case state */
+.status-badge{ display:inline-block; padding:2px 8px; font-size:0.75rem; border-radius:999px; color:#fff; font-weight:600; margin-left:6px; vertical-align:middle; }
+.status-open{ background: linear-gradient(90deg,#0d6efd,#0b5ed7); }
+.status-investigating{ background: linear-gradient(90deg,#fd7e14,#f97316); }
+.status-ongoing{ background: linear-gradient(90deg,#6f42c1,#5b21b6); }
+.status-completed{ background: linear-gradient(90deg,#198754,#157347); }
+.status-pending{ background: linear-gradient(90deg,#6c757d,#495057); }
+.status-closed{ background: linear-gradient(90deg,#0d6efd,#0b5ed7); opacity:0.9; }
+
+/* Progress bar inline variant for status overview (optional use) */
+.status-progress{ width:100%; height:8px; background:rgba(0,0,0,0.06); border-radius:6px; overflow:hidden; }
+.status-progress > .bar{ height:100%; transition: width 0.4s ease; }
+.status-progress .bar.open{ background: linear-gradient(90deg,#0d6efd,#0b5ed7); }
+.status-progress .bar.investigating{ background: linear-gradient(90deg,#fd7e14,#f97316); }
+.status-progress .bar.ongoing{ background: linear-gradient(90deg,#6f42c1,#5b21b6); }
+.status-progress .bar.completed{ background: linear-gradient(90deg,#198754,#157347); }
+
+.stat-card{ min-height:120px; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; padding:1.25rem; }
+.stat-card h6{ font-weight:700; color:var(--navy-900); display:flex; align-items:center; }
+.stat-card h3{ font-size:2.1rem; margin:0.4rem 0 0 0; font-weight:700; }
+
+.card.border-primary{ border-width:2px; border-color: rgba(15,36,52,0.08) !important; }
+
+@media (max-width:767px){
+	#roleActions .card{ min-height:120px; }
+	.hero h1{ font-size:1.6rem; }
+	.stat-card h3{ font-size:1.6rem; }
+}
+
+/* Small utilities */
+.btn-back{ margin-right:0.6rem; font-weight:600; }
+.badge-icon{ width:120px; height:120px; display:inline-flex; align-items:center; justify-content:center; background:var(--cream-50); color:var(--navy-900); border-radius:12px; border:2px solid rgba(15,20,30,0.06); box-shadow:0 6px 18px rgba(2,6,23,0.25); }
+
+/* Ensure footer or small text remains readable on dark background */
+footer, .small-note{ color: rgba(255,255,255,0.72); }
+
+/* Quick Access large tile styles (dashboard) */
+.quick-access-card .badge-icon { width: 120px; height: 120px; border-radius: 18px; display:flex; align-items:center; justify-content:center; background: linear-gradient(180deg, rgba(13,110,253,0.09), rgba(13,110,253,0.03)); color: var(--bs-primary); border: none; box-shadow: 0 10px 36px rgba(2,6,23,0.10); }
+.quick-access-card .badge-icon svg { width: 90px; height: 90px; color: var(--navy-900); }
+.quick-access-card .quick-tile-label { font-size: 20px; font-weight: 700; color: #0b5ed7; margin-top: 8px; }
+.quick-access-card { border-radius: 14px; }
+.quick-access-card .card-body { padding-top: 3rem; padding-bottom: 3rem; }
+.quick-access-card .btn { margin-top: 8px; }
+
+/* Status icon styling */
+.status-icon{ font-size:18px; display:inline-block; vertical-align:middle; margin-right:8px; }
+.status-pill{ display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:6px; color: #fff; font-size:13px; border: 1px solid rgba(2,6,23,0.06); box-shadow: 0 2px 6px rgba(2,6,23,0.06); }
+.status-open{ background: #0d6efd; }
+.status-investigating{ background: #fd7e14; }
+.status-ongoing{ background: #6f42c1; }
+.status-completed{ background: #198754; }
+.status-pill i{ color: #fff; font-size:13px; line-height:1; }
+
+
+/* Light theme overrides when document.documentElement has data-theme="light" */
+[data-theme="light"] body{
+	/* soft warm grey background for lower contrast */
+	background: #f4f6f8 !important;
+	color: #1f2a37 !important;
+}
+[data-theme="light"] .navbar{
+	background: #ffffff !important;
+	border-bottom: 1px solid rgba(15,36,52,0.04) !important;
+}
+[data-theme="light"] .navbar .navbar-brand{ color: #0b5ed7 !important; }
+[data-theme="light"] .navbar .brand-text{ color: #0b5ed7 !important; font-weight:700; }
+[data-theme="light"] .navbar .nav-link{ color: rgba(11,94,215,0.9) !important; }
+[data-theme="light"] .navbar .nav-link.active{ color: #0b5ed7 !important; font-weight:600; }
+[data-theme="light"] .card{ background: #ffffff !important; color: #1f2a37 !important; box-shadow: 0 6px 20px rgba(15,36,52,0.04); }
+[data-theme="light"] .btn-primary{ background: linear-gradient(90deg,#0b5ed7,#0a58ca); color:#fff; border:none; }
+[data-theme="light"] .btn-outline-primary{ color: #0b5ed7; border-color: rgba(11,94,215,0.12); }
+[data-theme="light"] .form-control, [data-theme="light"] .form-select{ background:#fff; color:#1f2a37; border:1px solid rgba(15,36,52,0.06); }
+[data-theme="light"] .brand-logo{ filter: none; }
+[data-theme="light"] .text-muted{ color:#6c757d !important; }
+
+
+/* Navy / Badge theme (police-style) */
+:root{
+	--navy-900:#0f2433; /* deep navy */
+	--navy-800:#142b3e;
+	--cream-50:#f7f6f2; /* card background */
+	--accent:#cfdbe6; /* light accent */
+	--muted:#94a3b8;
+	--card-border: rgba(8,24,42,0.12);
+	--shadow: 0 8px 24px rgba(2,6,23,0.6);
+}
+body{
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+	background: var(--navy-900);
+	color: var(--cream-50);
+	min-height:100vh;
+}
+
+.navbar{
+	background: linear-gradient(90deg,var(--navy-800), var(--navy-900));
+	border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+.navbar .navbar-brand{ color: var(--cream-50) !important; font-weight:700; letter-spacing:1px; }
+.navbar .nav-link{ color: rgba(255,255,255,0.85); }
+.navbar .nav-link.active{ color: #ffffff; font-weight:600; }
+
+/* Hero-like banner / large title area */
+.hero{ background:transparent; color:var(--cream-50); }
+.hero h1{ font-weight:700; letter-spacing:2px; }
+
+/* Cards become light 'badge' tiles on navy background */
+.card{
+	border-radius:1rem;
+	background: var(--cream-50);
+	color: var(--navy-900);
+	border: 1px solid var(--card-border);
+	box-shadow: var(--shadow);
+}
+
+/* Primary button: navy background, cream text */
+.btn-primary{
+	background: linear-gradient(90deg,var(--navy-800),var(--navy-900));
+	color: var(--cream-50);
+	border: none;
+}
+.btn-primary:hover{ opacity:0.95; }
+.btn-outline-primary{ color: var(--navy-900); background: transparent; border: 1px solid rgba(15,20,30,0.06); }
+
+/* Success button: subtle teal accent */
+.btn-success{ background: linear-gradient(90deg,#2f6f6a,#1f584f); color:var(--cream-50); border:none; }
+
+.crime-item{ border-bottom: 1px solid rgba(15,20,30,0.04); padding:0.75rem 0; }
+.crime-meta{ font-size:0.9rem; color:var(--muted); }
+
+/* Form controls: light background to match cards */
+.form-control, .form-select{ background: #ffffff; border: 1px solid rgba(8,24,42,0.06); color:var(--navy-900); }
+.form-control::placeholder{ color: #718096; }
+
+h1,h3,h4,h6{ color: var(--navy-900); }
+.text-muted{ color: #627a8a !important; }
+
+/* Role/action cards */
+#roleActions .col-md-6, #roleActions .col-md-4{ display:flex; }
+#roleActions .card{ flex:1 1 auto; min-height:150px; display:flex; }
+#roleActions .card .card-body{ display:flex; flex-direction:column; justify-content:space-between; }
+#roleActions .card .card-title{ font-size:1.25rem; font-weight:700; display:flex; align-items:center; }
+
+.stat-card{ min-height:120px; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; padding:1.25rem; }
+.stat-card h6{ font-weight:700; color:var(--navy-900); display:flex; align-items:center; }
+.stat-card h3{ font-size:2.1rem; margin:0.4rem 0 0 0; font-weight:700; }
+
+.card.border-primary{ border-width:2px; border-color: rgba(15,36,52,0.08) !important; }
+
+@media (max-width:767px){
+	#roleActions .card{ min-height:120px; }
+	.hero h1{ font-size:1.6rem; }
+	.stat-card h3{ font-size:1.6rem; }
+}
+
+/* Small utilities */
+.btn-back{ margin-right:0.6rem; font-weight:600; }
+.badge-icon{ width:120px; height:120px; display:inline-flex; align-items:center; justify-content:center; background:var(--cream-50); color:var(--navy-900); border-radius:12px; border:2px solid rgba(15,20,30,0.06); box-shadow:0 6px 18px rgba(2,6,23,0.25); }
+
+/* Ensure footer or small text remains readable on dark background */
+footer, .small-note{ color: rgba(255,255,255,0.72); }
+

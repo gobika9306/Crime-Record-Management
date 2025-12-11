@@ -1,0 +1,128 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Search — CRM</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="container mt-4">
+    <h1>Search</h1>
+    <div class="card mb-4 shadow-sm quick-access-card">
+      <div class="card-body text-center py-5">
+        <h5 class="card-title mb-4"><i class="bi bi-search text-primary me-2"></i>Search & Filters</h5>
+
+        <div class="row mb-4 justify-content-center align-items-center gx-5">
+          <div class="col-12 col-md-4 text-center mb-3">
+            <div class="text-decoration-none text-center d-block">
+              <div class="badge-icon mx-auto mb-3" aria-hidden="true">
+                <svg width="80" height="80" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="28" cy="28" r="10" stroke="currentColor" stroke-width="2" fill="none" />
+                  <path d="M40 40 L54 54" stroke="currentColor" stroke-width="2" />
+                </svg>
+              </div>
+              <div class="quick-tile-label">Quick Search</div>
+              <div class="mt-3">
+                <input id="globalSearchInput" class="form-control" placeholder="Search cases and crimes...">
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-md-4 text-center mb-3">
+            <div class="text-decoration-none text-center d-block">
+              <div class="badge-icon mx-auto mb-3" aria-hidden="true">
+                <svg width="80" height="80" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="18" y="16" width="28" height="12" rx="2" stroke="currentColor" stroke-width="2" fill="none" />
+                  <rect x="18" y="32" width="28" height="12" rx="2" stroke="currentColor" stroke-width="2" fill="none" />
+                </svg>
+              </div>
+              <div class="quick-tile-label">Filters</div>
+              <div class="mt-3 text-start px-3">
+                <div class="mb-2">
+                  <label class="form-label small">Type</label>
+                  <select id="filterType" class="form-select">
+                    <option value="both">Both</option>
+                    <option value="cases">Cases</option>
+                    <option value="crimes">Crimes</option>
+                  </select>
+                </div>
+                <div class="mb-2 row g-2">
+                  <div class="col-6"><label class="form-label small">Status</label><input id="filterStatus" class="form-control" placeholder="Open"></div>
+                  <div class="col-6"><label class="form-label small">Priority</label><input id="filterPriority" class="form-control" placeholder="High"></div>
+                </div>
+                <div class="mb-2 row g-2">
+                  <div class="col-6"><label class="form-label small">Officer</label><input id="filterOfficer" class="form-control" placeholder="Name"></div>
+                  <div class="col-6"><label class="form-label small">Crime Type</label><input id="filterCrimeType" class="form-control" placeholder="Theft"></div>
+                </div>
+                <div class="mb-2"><label class="form-label small">Location</label><input id="filterLocation" class="form-control" placeholder="Area"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-md-4 text-center mb-3">
+            <div class="text-decoration-none text-center d-block">
+              <div class="badge-icon mx-auto mb-3" aria-hidden="true">
+                <svg width="80" height="80" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M20 24h24M20 34h24" stroke="currentColor" stroke-width="2"/>
+                  <rect x="18" y="10" width="28" height="8" rx="2" stroke="currentColor" stroke-width="2" fill="none" />
+                </svg>
+              </div>
+              <div class="quick-tile-label">Date & Actions</div>
+              <div class="mt-3 text-start px-3">
+                <div class="mb-2 row g-2">
+                  <div class="col-6"><label class="form-label small">From</label><input id="filterDateFrom" type="date" class="form-control"></div>
+                  <div class="col-6"><label class="form-label small">To</label><input id="filterDateTo" type="date" class="form-control"></div>
+                </div>
+                <div class="mt-3 d-flex gap-2">
+                  <button id="searchBtn" class="btn btn-primary flex-grow-1">Apply</button>
+                  <button id="exportCasesBtn" class="btn btn-outline-secondary">Cases CSV</button>
+                  <button id="exportCrimesBtn" class="btn btn-outline-secondary">Crimes CSV</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <div id="searchResults"></div>
+  </main>
+  <script src="js/app.js"></script>
+  <script>
+    (function(){
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get('q') || '';
+      document.getElementById('globalSearchInput').value = q;
+      // populate filters from querystring if present
+      const map = {
+        filterType: 'type', filterStatus: 'status', filterPriority: 'priority', filterOfficer: 'officer', filterDateFrom: 'dateFrom', filterDateTo: 'dateTo', filterLocation: 'location', filterCrimeType: 'crimeType'
+      };
+      Object.keys(map).forEach(k => {
+        const p = params.get(map[k]);
+        if (p && document.getElementById(k)) document.getElementById(k).value = p;
+      });
+
+      function buildParams() {
+        const p = new URLSearchParams();
+        const qv = (document.getElementById('globalSearchInput').value || '').trim(); if (qv) p.set('q', qv);
+        const type = (document.getElementById('filterType')?.value || 'both'); if (type) p.set('type', type);
+        const status = (document.getElementById('filterStatus')?.value || '').trim(); if (status) p.set('status', status);
+        const priority = (document.getElementById('filterPriority')?.value || '').trim(); if (priority) p.set('priority', priority);
+        const officer = (document.getElementById('filterOfficer')?.value || '').trim(); if (officer) p.set('officer', officer);
+        const dateFrom = (document.getElementById('filterDateFrom')?.value || '').trim(); if (dateFrom) p.set('dateFrom', dateFrom);
+        const dateTo = (document.getElementById('filterDateTo')?.value || '').trim(); if (dateTo) p.set('dateTo', dateTo);
+        const location = (document.getElementById('filterLocation')?.value || '').trim(); if (location) p.set('location', location);
+        const crimeType = (document.getElementById('filterCrimeType')?.value || '').trim(); if (crimeType) p.set('crimeType', crimeType);
+        return p;
+      }
+
+      document.getElementById('searchBtn').addEventListener('click', function(){ const params = buildParams(); window.location.href = 'search.html' + (params.toString() ? ('?' + params.toString()) : ''); });
+      document.getElementById('exportCasesBtn').addEventListener('click', function(){ const params = buildParams(); window.exportSearchCsv('cases', params.toString()); });
+      document.getElementById('exportCrimesBtn').addEventListener('click', function(){ const params = buildParams(); window.exportSearchCsv('crimes', params.toString()); });
+      // perform search when page loads
+      window.performSearchFromQuery();
+    })();
+  </script>
+</body>
+</html>

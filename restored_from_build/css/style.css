@@ -1,0 +1,84 @@
+/* Navy / Badge theme (police-style) */
+:root{
+	--navy-900:#0f2433; /* deep navy */
+	--navy-800:#142b3e;
+	--cream-50:#f7f6f2; /* card background */
+	--accent:#cfdbe6; /* light accent */
+	--muted:#94a3b8;
+	--card-border: rgba(8,24,42,0.12);
+	--shadow: 0 8px 24px rgba(2,6,23,0.6);
+}
+body{
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+	background: var(--navy-900);
+	color: var(--cream-50);
+	min-height:100vh;
+}
+
+.navbar{
+	background: linear-gradient(90deg,var(--navy-800), var(--navy-900));
+	border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+.navbar .navbar-brand{ color: var(--cream-50) !important; font-weight:700; letter-spacing:1px; }
+.navbar .nav-link{ color: rgba(255,255,255,0.85); }
+.navbar .nav-link.active{ color: #ffffff; font-weight:600; }
+
+/* Hero-like banner / large title area */
+.hero{ background:transparent; color:var(--cream-50); }
+.hero h1{ font-weight:700; letter-spacing:2px; }
+
+/* Cards become light 'badge' tiles on navy background */
+.card{
+	border-radius:1rem;
+	background: var(--cream-50);
+	color: var(--navy-900);
+	border: 1px solid var(--card-border);
+	box-shadow: var(--shadow);
+}
+
+/* Primary button: navy background, cream text */
+.btn-primary{
+	background: linear-gradient(90deg,var(--navy-800),var(--navy-900));
+	color: var(--cream-50);
+	border: none;
+}
+.btn-primary:hover{ opacity:0.95; }
+.btn-outline-primary{ color: var(--navy-900); background: transparent; border: 1px solid rgba(15,20,30,0.06); }
+
+/* Success button: subtle teal accent */
+.btn-success{ background: linear-gradient(90deg,#2f6f6a,#1f584f); color:var(--cream-50); border:none; }
+
+.crime-item{ border-bottom: 1px solid rgba(15,20,30,0.04); padding:0.75rem 0; }
+.crime-meta{ font-size:0.9rem; color:var(--muted); }
+
+/* Form controls: light background to match cards */
+.form-control, .form-select{ background: #ffffff; border: 1px solid rgba(8,24,42,0.06); color:var(--navy-900); }
+.form-control::placeholder{ color: #718096; }
+
+h1,h3,h4,h6{ color: var(--navy-900); }
+.text-muted{ color: #627a8a !important; }
+
+/* Role/action cards */
+#roleActions .col-md-6, #roleActions .col-md-4{ display:flex; }
+#roleActions .card{ flex:1 1 auto; min-height:150px; display:flex; }
+#roleActions .card .card-body{ display:flex; flex-direction:column; justify-content:space-between; }
+#roleActions .card .card-title{ font-size:1.25rem; font-weight:700; display:flex; align-items:center; }
+
+.stat-card{ min-height:120px; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; padding:1.25rem; }
+.stat-card h6{ font-weight:700; color:var(--navy-900); display:flex; align-items:center; }
+.stat-card h3{ font-size:2.1rem; margin:0.4rem 0 0 0; font-weight:700; }
+
+.card.border-primary{ border-width:2px; border-color: rgba(15,36,52,0.08) !important; }
+
+@media (max-width:767px){
+	#roleActions .card{ min-height:120px; }
+	.hero h1{ font-size:1.6rem; }
+	.stat-card h3{ font-size:1.6rem; }
+}
+
+/* Small utilities */
+.btn-back{ margin-right:0.6rem; font-weight:600; }
+.badge-icon{ width:120px; height:120px; display:inline-flex; align-items:center; justify-content:center; background:var(--cream-50); color:var(--navy-900); border-radius:12px; border:2px solid rgba(15,20,30,0.06); box-shadow:0 6px 18px rgba(2,6,23,0.25); }
+
+/* Ensure footer or small text remains readable on dark background */
+footer, .small-note{ color: rgba(255,255,255,0.72); }

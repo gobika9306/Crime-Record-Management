@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Crime Info — Crime Record Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- flatpickr for time picking -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/material_blue.css">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+      #crimePinMap { height:300px; width:100%; border:1px solid #ddd; border-radius:4px; margin-top:8px; }
+    </style>
+  </head>
+  <body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+      <div class="container-fluid">
+        <a class="navbar-brand d-flex align-items-center" href="index.html">Crime Record Management System</a>
+        <div class="d-flex ms-auto">
+          <button class="btn btn-outline-light" onclick="logout()">Logout</button>
+        </div>
+      </div>
+    </nav>
+
+  <main class="container py-4">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="card mb-4 shadow-sm">
+            <div class="card-body">
+              <h4 class="card-title">Add Crime Record</h4>
+              <form id="crimeForm" onsubmit="submitCrime(event)">
+                <div class="mb-3">
+                  <label class="form-label">Date</label>
+                  <input type="date" id="crimeDate" class="form-control" required>
+                  <div id="errorCrimeDate" class="form-text text-danger d-none"></div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Crime Type</label>
+                  <select id="crimeType" class="form-select" required>
+                    <option value="">Select type</option>
+                    <option>Theft</option>
+                    <option>Assault</option>
+                    <option>Cybercrime</option>
+                    <option>Burglary</option>
+                    <option>Robbery</option>
+                    <option>Vandalism</option>
+                    <option>Domestic Violence</option>
+                    <option>Traffic</option>
+                    <option>Murder</option>
+                    <option>Fraud</option>
+                    <option>Drug Offence</option>
+                    <option>Sexual Offence</option>
+                    <option>Arson</option>
+                    <option>Hate Crime</option>
+                    <option>Human Trafficking</option>
+                    <option>Public Order</option>
+                    <option>Other</option>
+                  </select>
+                  <div id="errorCrimeType" class="form-text text-danger d-none"></div>
+                </div>
+                <h6 class="mt-3">Victim details</h6>
+                <div id="victimsContainer">
+                  <div class="victim-block mb-3 p-2 border rounded bg-light">
+                    <div class="mb-2">
+                      <label class="form-label">Victim Name</label>
+                      <input type="text" name="victimName" class="form-control victim-name" placeholder="Full name" required>
+                    </div>
+                    <div class="row g-2 mb-0">
+                      <div class="col-4">
+                        <label class="form-label">Age</label>
+                        <input type="number" name="victimAge" class="form-control victim-age" min="0" max="120" placeholder="Age">
+                      </div>
+                      <div class="col-4">
+                        <label class="form-label">Gender</label>
+                        <select name="victimGender" class="form-select victim-gender">
+                          <option value="">Prefer not to say</option>
+                          <option>Male</option>
+                          <option>Female</option>
+                          <option>Other</option>
+                        </select>
+                      </div>
+                      <div class="col-4">
+                        <label class="form-label">Contact</label>
+                        <input type="tel" name="victimContact" class="form-control victim-contact" placeholder="Phone or contact">
+                        <div id="errorVictimContact" class="form-text text-danger d-none"></div>
+                      </div>
+                    </div>
+                    <div class="mt-2 text-end">
+                      <button type="button" class="btn btn-sm btn-outline-danger remove-victim d-none">Remove</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <button type="button" id="addVictimBtn" class="btn btn-sm btn-outline-secondary">+ Add Another Victim</button>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Time</label>
+                  <!-- Flatpickr 12-hour time picker (single input) -->
+                  <input type="text" id="crimeTime" class="form-control" placeholder="e.g. 08:30 PM" required>
+                  <div id="errorCrimeTime" class="form-text text-danger d-none"></div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Location</label>
+                  <input type="text" id="crimeLocation" list="locationSuggestions" class="form-control" placeholder="Street, City or Coordinates" required>
+                  <datalist id="locationSuggestions">
+                    <option value="Coimbatore"></option>
+                    <option value="Karur"></option>
+                    <option value="Dharapuram"></option>
+                    <option value="Karaiyur, Dharapuram"></option>
+                    <option value="Near Town Hall"></option>
+                    <option value="Main St, City Center"></option>
+                    <option value="Bus Stand"></option>
+                    <option value="Railway Station"></option>
+                    <option value="Opposite Hospital"></option>
+                  </datalist>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Pin Location on Map (optional)</label>
+                  <small class="text-muted d-block mb-1">Click on the map to set coordinates for this crime</small>
+                  <input type="hidden" id="crimeLat">
+                  <input type="hidden" id="crimeLon">
+                  <div id="crimePinMap"></div>
+                  <div id="mapError" class="text-danger small mt-1" role="status" aria-live="polite"></div>
+                  <div class="mt-2 d-flex gap-2">
+                    <button type="button" id="clearPinBtn" class="btn btn-sm btn-outline-secondary">Clear Pin</button>
+                    <span id="pinCoords" class="text-muted small align-self-center"></span>
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Description (optional)</label>
+                  <textarea id="crimeDesc" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Evidence (images, audio, documents)</label>
+                  <input type="file" id="crimeEvidence" class="form-control" multiple accept="image/*,audio/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+                  <div id="evidencePreview" class="mt-2 d-flex flex-wrap gap-2"></div>
+                  <div id="errorCrimeEvidence" class="form-text text-danger d-none"></div>
+                </div>
+                <input type="hidden" id="crimeId" value="">
+                <div class="d-grid">
+                  <button class="btn btn-success" type="submit">Save Record</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="card shadow-sm w-100 sticky-top" style="top:84px">
+            <div class="card-body">
+              <h4 class="card-title">Overview</h4>
+              <div class="mb-3">
+                <div class="small text-muted">Total crimes recorded</div>
+                <div id="totalCrimesCount" class="h2">0</div>
+              </div>
+              <div class="mb-3">
+                <div class="small text-muted">Suggested case title</div>
+                <div class="input-group mb-2">
+                  <input id="suggestedCaseTitle" type="text" class="form-control" readonly aria-label="Suggested case title">
+                  <button id="applySuggestedCaseTitle" class="btn btn-outline-secondary" type="button" title="Copy to Case Title">Copy</button>
+                </div>
+                <div class="small text-muted">Auto-generated from crime type, location and date. You can edit before creating a case.</div>
+              </div>
+              <hr>
+              <h6>Witness details (preview)</h6>
+              <div id="witnessPreviewSidebar" class="mb-3 text-muted">No witness info</div>
+              <hr>
+              <div>
+                <a class="btn btn-sm btn-outline-secondary mb-2" data-bs-toggle="collapse" href="#investigationChecklist" role="button" aria-expanded="false" aria-controls="investigationChecklist">Investigation checklist</a>
+                <div class="collapse" id="investigationChecklist">
+                  <div class="card card-body small">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" value="" id="chkEvidenceCollected" disabled>
+                      <label class="form-check-label" for="chkEvidenceCollected">Evidence collected</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" value="" id="chkWitnessInterviewed" disabled>
+                      <label class="form-check-label" for="chkWitnessInterviewed">Witness interviewed</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" value="" id="chkCctvReviewed">
+                      <label class="form-check-label" for="chkCctvReviewed">CCTV reviewed</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="d-grid gap-2">
+                <a class="btn btn-outline-primary" href="records.html">View Recorded Crimes</a>
+                <a class="btn btn-outline-secondary" href="cases.html">Go to Cases</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="js/app.js"></script>
+    <script src="js/theme-toggle.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Protect page: require login flag and initialize time picker + map picker
+      if (!localStorage.getItem('crm_loggedIn')) {
+        window.location.href = 'login.html';
+      } else {
+        document.addEventListener('DOMContentLoaded', function(){
+          try {
+            window.crimeTimePicker = flatpickr('#crimeTime', {
+              enableTime: true,
+              noCalendar: true,
+              dateFormat: 'h:i K',
+              time_24hr: false,
+              defaultHour: 8
+            });
+          } catch (e) {
+            console.warn('flatpickr not available', e);
+          }
+
+          // Initialize map picker for pin location with dynamic Leaflet loader for resilience
+          try {
+            const mapErrorEl = document.getElementById('mapError');
+            async function ensureLeaflet() {
+              if (typeof L !== 'undefined') return true;
+              // dynamically load CSS and JS from CDN
+              try {
+                const cssHref = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+                if (!document.querySelector('link[href="' + cssHref + '"]')) {
+                  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = cssHref; document.head.appendChild(l);
+                }
+                await new Promise((resolve, reject) => {
+                  const s = document.createElement('script');
+                  s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+                  s.crossOrigin = '';
+                  s.onload = () => resolve(); s.onerror = () => reject(new Error('Failed to load Leaflet'));
+                  document.head.appendChild(s);
+                });
+                return (typeof L !== 'undefined');
+              } catch (err) {
+                console.warn('Failed to dynamically load Leaflet', err);
+                if (mapErrorEl) mapErrorEl.textContent = 'Map library failed to load — check your internet connection.';
+                return false;
+              }
+            }
+
+            (async function() {
+              const ok = await ensureLeaflet();
+              if (!ok) {
+                // nothing further to do
+              } else {
+                const pinMap = L.map('crimePinMap').setView([11.0168, 76.9558], 12);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                  attribution: '&copy; OpenStreetMap contributors',
+                  maxZoom: 19
+                }).addTo(pinMap);
+
+                let marker = null;
+                pinMap.on('click', function(e) {
+                  const lat = e.latlng.lat;
+                  const lon = e.latlng.lng;
+                  document.getElementById('crimeLat').value = lat;
+                  document.getElementById('crimeLon').value = lon;
+                  document.getElementById('pinCoords').textContent = `Lat: ${lat.toFixed(5)}, Lon: ${lon.toFixed(5)}`;
+                  if (marker) pinMap.removeLayer(marker);
+                  marker = L.marker([lat, lon]).addTo(pinMap);
+                });
+
+                document.getElementById('clearPinBtn').addEventListener('click', function() {
+                  document.getElementById('crimeLat').value = '';
+                  document.getElementById('crimeLon').value = '';
+                  document.getElementById('pinCoords').textContent = '';
+                  if (marker) pinMap.removeLayer(marker);
+                  marker = null;
+                });
+
+                // If editing and coordinates exist, show marker
+                try {
+                  const lat = parseFloat(document.getElementById('crimeLat')?.value || '');
+                  const lon = parseFloat(document.getElementById('crimeLon')?.value || '');
+                  if (!isNaN(lat) && !isNaN(lon)) {
+                    marker = L.marker([lat, lon]).addTo(pinMap);
+                    pinMap.setView([lat, lon], 15);
+                    document.getElementById('pinCoords').textContent = `Lat: ${lat.toFixed(5)}, Lon: ${lon.toFixed(5)}`;
+                  }
+                } catch(e){}
+
+                window.crimePinMap = pinMap;
+                window.crimePinMarker = marker;
+                if (mapErrorEl) mapErrorEl.textContent = '';
+              }
+            })();
+          } catch (e) {
+            console.warn('Map picker initialization failed', e);
+            const mapErrorEl = document.getElementById('mapError'); if (mapErrorEl) mapErrorEl.textContent = 'Map initialization failed. See console for details.';
+          }
+
+          // after initializing widgets, check if the page was opened for editing
+          if (typeof window.loadEditFromQuery === 'function') {
+            window.loadEditFromQuery();
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

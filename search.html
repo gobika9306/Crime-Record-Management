@@ -1,0 +1,99 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Search — CRM</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="container mt-4">
+    <h1>Search</h1>
+    <div class="mb-3">
+      <input id="globalSearchInput" class="form-control" placeholder="Search cases and crimes...">
+    </div>
+    <div class="row g-2 mb-3">
+      <div class="col-md-3">
+        <label class="form-label">Type</label>
+        <select id="filterType" class="form-select">
+          <option value="both">Both</option>
+          <option value="cases">Cases</option>
+          <option value="crimes">Crimes</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Status</label>
+        <input id="filterStatus" class="form-control" placeholder="e.g. Open, Investigating">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Priority</label>
+        <input id="filterPriority" class="form-control" placeholder="e.g. High, Medium">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Officer</label>
+        <input id="filterOfficer" class="form-control" placeholder="Officer name">
+      </div>
+    </div>
+    <div class="row g-2 mb-3">
+      <div class="col-md-3">
+        <label class="form-label">Date From</label>
+        <input id="filterDateFrom" type="date" class="form-control">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Date To</label>
+        <input id="filterDateTo" type="date" class="form-control">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Location</label>
+        <input id="filterLocation" class="form-control" placeholder="Location or area">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Crime Type</label>
+        <input id="filterCrimeType" class="form-control" placeholder="e.g. Theft">
+      </div>
+    </div>
+    <div class="mb-3">
+      <button id="searchBtn" class="btn btn-primary">Search</button>
+      <button id="exportCasesBtn" class="btn btn-outline-secondary">Export Cases CSV</button>
+      <button id="exportCrimesBtn" class="btn btn-outline-secondary">Export Crimes CSV</button>
+    </div>
+    <div id="searchResults"></div>
+  </main>
+  <script src="js/app.js"></script>
+  <script>
+    (function(){
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get('q') || '';
+      document.getElementById('globalSearchInput').value = q;
+      // populate filters from querystring if present
+      const map = {
+        filterType: 'type', filterStatus: 'status', filterPriority: 'priority', filterOfficer: 'officer', filterDateFrom: 'dateFrom', filterDateTo: 'dateTo', filterLocation: 'location', filterCrimeType: 'crimeType'
+      };
+      Object.keys(map).forEach(k => {
+        const p = params.get(map[k]);
+        if (p && document.getElementById(k)) document.getElementById(k).value = p;
+      });
+
+      function buildParams() {
+        const p = new URLSearchParams();
+        const qv = (document.getElementById('globalSearchInput').value || '').trim(); if (qv) p.set('q', qv);
+        const type = (document.getElementById('filterType')?.value || 'both'); if (type) p.set('type', type);
+        const status = (document.getElementById('filterStatus')?.value || '').trim(); if (status) p.set('status', status);
+        const priority = (document.getElementById('filterPriority')?.value || '').trim(); if (priority) p.set('priority', priority);
+        const officer = (document.getElementById('filterOfficer')?.value || '').trim(); if (officer) p.set('officer', officer);
+        const dateFrom = (document.getElementById('filterDateFrom')?.value || '').trim(); if (dateFrom) p.set('dateFrom', dateFrom);
+        const dateTo = (document.getElementById('filterDateTo')?.value || '').trim(); if (dateTo) p.set('dateTo', dateTo);
+        const location = (document.getElementById('filterLocation')?.value || '').trim(); if (location) p.set('location', location);
+        const crimeType = (document.getElementById('filterCrimeType')?.value || '').trim(); if (crimeType) p.set('crimeType', crimeType);
+        return p;
+      }
+
+      document.getElementById('searchBtn').addEventListener('click', function(){ const params = buildParams(); window.location.href = 'search.html' + (params.toString() ? ('?' + params.toString()) : ''); });
+      document.getElementById('exportCasesBtn').addEventListener('click', function(){ const params = buildParams(); window.exportSearchCsv('cases', params.toString()); });
+      document.getElementById('exportCrimesBtn').addEventListener('click', function(){ const params = buildParams(); window.exportSearchCsv('crimes', params.toString()); });
+      // perform search when page loads
+      window.performSearchFromQuery();
+    })();
+  </script>
+</body>
+</html>

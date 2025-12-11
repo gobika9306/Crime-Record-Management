@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cases — Crime Record Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+  </head>
+  <body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+      <div class="container-fluid">
+        <a class="navbar-brand d-flex align-items-center" href="index.html">
+          <svg class="brand-logo me-2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+            <path d="M12 2l7 4v6c0 5-3.8 9.7-7 12-3.2-2.3-7-7-7-12V6l7-4z"/>
+            <path d="M12 8l1.2 2.5L16 11l-2.2 1.5L13.5 15 12 13.5 10.5 15 11.2 12.5 9 11l2.8-.5L12 8z"/>
+          </svg>
+          <span class="brand-text">Crime Record Management System</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link" href="records.html"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" class="me-1" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 1.5A1.5 1.5 0 0 0 2.5 3v10A1.5 1.5 0 0 0 4 14.5h8A1.5 1.5 0 0 0 13.5 13V5L9 1.5H4zM9.5 2.5L13 5v8a.5.5 0 0 1-.5.5H4A.5.5 0 0 1 3.5 13V3A.5.5 0 0 1 4 2.5h5.5z"/></svg>Records</a></li>
+            <li class="nav-item"><a class="nav-link active" href="cases.html"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" class="me-1" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M9.5 1a1 1 0 0 1 .832.445L11.5 3H14a1 1 0 0 1 1 1v8.5A1.5 1.5 0 0 1 13.5 14H2.5A1.5 1.5 0 0 1 1 12.5V3.5A1.5 1.5 0 0 1 2.5 2H6l.668-1.055A1 1 0 0 1 7.832 0h1.668zM2.5 3a.5.5 0 0 0-.5.5V5h12V3.5a.5.5 0 0 0-.5-.5H10.5L9.832 2H6.168L5.5 3H2.5z"/></svg>Cases</a></li>
+            <!-- Map removed -->
+            <li class="nav-item" id="navAdmin" style="display:none;"><a class="nav-link" href="admin.html">Admin</a></li>
+            <li class="nav-item"><a class="nav-link" href="#" id="navThemeWrap"><button id="themeToggle" class="btn btn-sm btn-outline-light me-2" title="Toggle theme">🌙</button></a></li>
+            <li class="nav-item"><a class="nav-link" href="#" onclick="logout(); return false;">Logout</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <script>
+      // Show admin nav item for admins
+      if (localStorage.getItem('crm_user_role') === 'Admin') {
+        document.getElementById('navAdmin').style.display = 'block';
+      }
+    </script>
+
+    <main class="container py-4">
+      <div class="mb-3">
+        <a class="btn btn-sm btn-outline-primary" href="dashboard.html">← Back to Dashboard</a>
+      </div>
+      <div class="row justify-content-center">
+        <div class="col-md-10">
+        
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h4 class="card-title">Case Management</h4>
+              <div class="d-flex gap-2 mb-3 align-items-center">
+                <a class="btn btn-sm btn-outline-primary" href="case.html">+ New Case</a>
+                <button id="viewCompletedBtn" class="btn btn-sm btn-outline-info">View Completed</button>
+                <button id="exportCasesCsv" class="btn btn-sm btn-outline-primary">Export CSV</button>
+                <button id="exportCasesPdf" class="btn btn-sm btn-outline-secondary">Export PDF</button>
+                <label class="btn btn-sm btn-outline-secondary mb-0">
+                  Import CSV <input id="importCasesFile" type="file" accept=".csv" style="display:none">
+                </label>
+                <small class="text-muted">(Only Officers may import/export cases)</small>
+              </div>
+              <div id="casesList">
+                <p class="text-muted">No cases yet.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="js/app.js"></script>
+    <script src="js/theme-toggle.js"></script>
+    <script>
+      if (!localStorage.getItem('crm_loggedIn')) window.location.href = 'login.html';
+      document.addEventListener('DOMContentLoaded', function(){
+        // hide the New Case button for non-officers (defense in depth)
+        try {
+          const role = localStorage.getItem('crm_user_role') || 'Officer';
+          if (role !== 'Officer') {
+            const newCaseBtn = document.querySelector('a[href="case.html"]');
+            if (newCaseBtn) newCaseBtn.style.display = 'none';
+          }
+        } catch(e){}
+        // If a status is provided in the query string, pass it to renderCasesList so the page shows filtered results
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const status = params.get('status');
+          if (typeof window.renderCasesList === 'function') window.renderCasesList(status || undefined);
+        } catch (e) {
+          if (typeof window.renderCasesList === 'function') window.renderCasesList();
+        }
+        // wire Import/Export and Completed view buttons
+        try {
+          const exp = document.getElementById('exportCasesCsv');
+          const expPdf = document.getElementById('exportCasesPdf');
+          const imp = document.getElementById('importCasesFile');
+          const viewCompleted = document.getElementById('viewCompletedBtn');
+          if (exp && !exp._boundCsv) { exp.addEventListener('click', () => { window.exportCasesCSV(); }); exp._boundCsv = true; }
+          if (expPdf && !expPdf._boundPdf) { expPdf.addEventListener('click', () => { window.exportCasesPDF(); }); expPdf._boundPdf = true; }
+          if (imp && !imp._boundCsv) { imp.addEventListener('change', (ev) => { const f = ev.target.files && ev.target.files[0]; if (f) window.importCasesCSVFromFile(f); }); imp._boundCsv = true; }
+          if (viewCompleted && !viewCompleted._bound) {
+            viewCompleted.addEventListener('click', () => {
+              // toggle between active and completed view
+              try {
+                if (viewCompleted._showingCompleted) {
+                  if (typeof window.renderCasesList === 'function') window.renderCasesList(); else window.location.reload();
+                  viewCompleted.textContent = 'View Completed';
+                  viewCompleted._showingCompleted = false;
+                } else {
+                  if (typeof window.renderCompletedCases === 'function') window.renderCompletedCases(); else alert('No completed-cases view available.');
+                  viewCompleted.textContent = 'View Active';
+                  viewCompleted._showingCompleted = true;
+                }
+              } catch(e) { console.warn(e); }
+            });
+            viewCompleted._bound = true;
+          }
+        } catch(e) {}
+      });
+    </script>
+    <style>
+      /* Highlight style for newly created case */
+      .highlight-new-case {
+        border-left: 4px solid #0d6efd;
+        box-shadow: 0 6px 20px rgba(13,110,253,0.12);
+        transition: background-color 0.3s ease, transform 0.15s ease;
+        background-color: #f8fbff;
+        animation: highlight-pulse 1.6s ease-in-out 3;
+      }
+      @keyframes highlight-pulse {
+        0% { transform: translateY(0); }
+        50% { transform: translateY(-3px); }
+        100% { transform: translateY(0); }
+      }
+    </style>
+    <script>
+      // After cases are rendered, try to highlight a newly created case.
+      (function(){
+        function getParam(name) {
+          try { return new URLSearchParams(window.location.search).get(name); } catch(e){ return null; }
+        }
+
+        const newCaseId = getParam('newCase') || getParam('highlight') || localStorage.getItem('crm_new_case');
+        if (!newCaseId) return;
+
+        // Try to find and highlight the case after render; retry a few times if needed.
+        let attempts = 0;
+        const maxAttempts = 10;
+        const tryFind = function(){
+          attempts++;
+          const container = document.getElementById('casesList');
+          if (!container) return finish();
+
+          // search for an element containing the case id text
+          const walker = container.querySelectorAll('*');
+          let found = null;
+          for (let el of walker) {
+            try {
+              if (el.textContent && el.textContent.indexOf(newCaseId) !== -1) { found = el.closest('.card') || el; break; }
+            } catch(e){}
+          }
+
+          if (found) {
+            found.classList.add('highlight-new-case');
+            try { found.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch(e){}
+            // remove the marker in localStorage so it doesn't persist
+            try { localStorage.removeItem('crm_new_case'); } catch(e){}
+            // also remove query param from URL to avoid re-highlighting on reload
+            try {
+              const url = new URL(window.location.href);
+              url.searchParams.delete('newCase'); url.searchParams.delete('highlight');
+              window.history.replaceState({}, document.title, url.toString());
+            } catch(e){}
+            return;
+          }
+
+          if (attempts < maxAttempts) {
+            setTimeout(tryFind, 250);
+          } else {
+            finish();
+          }
+        };
+
+        function finish(){
+          try { localStorage.removeItem('crm_new_case'); } catch(e){}
+        }
+
+        // Delay start slightly to allow initial render to complete
+        setTimeout(tryFind, 200);
+      })();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

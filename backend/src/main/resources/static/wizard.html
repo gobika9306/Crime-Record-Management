@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CRM — Guided Flow (Single Page)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  </head>
+  <body>
+    <div class="container py-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="d-flex align-items-center gap-3">
+            <button type="button" class="btn btn-sm btn-outline-secondary btn-back me-2" onclick="goBack()" aria-label="Go back">← Back</button>
+            <h4 class="mb-0">Crime Record Management</h4>
+          </div>
+        <div>
+          <button id="logoutBtn" class="btn btn-sm btn-outline-danger">Logout</button>
+        </div> 
+      </div>
+
+      <!-- quickLinks / guided navigation removed per request -->
+
+      <div id="wizardContent">
+        <!-- Login is handled on a separate page (login.html). The wizard requires authentication before use. -->
+
+        <!-- Step 2: Dashboard (inline) -->
+        <section id="step-dashboard" class="wizard-step d-none">
+          <div class="hero d-flex justify-content-between align-items-center">
+            <div>
+              <h1 class="h3 mb-0">Crime Record Management System</h1>
+              <div class="hero-sub small">Overview & quick actions</div>
+            </div>
+            <div class="text-end">
+              <button id="gotoCrime" class="btn btn-sm btn-light text-primary me-2">+ Add Crime</button>
+              <button id="gotoCase" class="btn btn-sm btn-outline-light text-white me-2">+ New Case</button>
+            </div>
+          </div>
+          <div class="card mb-4">
+            <div class="card-body">
+              <h5 class="card-title">Overview</h5>
+              <p class="card-text">Quick stats and filters to help you find recent items.</p>
+              <div class="row mb-3">
+                <div class="col-sm-6 col-md-3"><div class="stat-card p-3 mb-3"><h6>Total Records</h6><h3 id="statRecords_w">0</h3></div></div>
+                <div class="col-sm-6 col-md-3"><div class="stat-card p-3 mb-3"><h6>Total Victims</h6><h3 id="statVictims_w">0</h3></div></div>
+                <div class="col-sm-6 col-md-3"><div class="stat-card p-3 mb-3"><h6>Total Evidence</h6><h3 id="statEvidence_w">0</h3></div></div>
+                <div class="col-sm-6 col-md-3"><div class="stat-card p-3 mb-3"><h6>Total Cases</h6><h3 id="statCases_w">0</h3></div></div>
+              </div>
+              <div class="row mb-3">
+                <div class="col-md-6">
+                  <h6>Crime types</h6>
+                  <ul id="typeBreakdown_w" class="list-group mb-2"></ul>
+                </div>
+                <div class="col-md-6">
+                  <h6>Case status</h6>
+                  <ul id="caseStatusBreakdown_w" class="list-group mb-2"></ul>
+                </div>
+              </div>
+              <h6>Recent Records</h6>
+              <div id="recentRecords_w" class="list-group mb-3" style="max-height:240px; overflow:auto;"></div>
+              <h6>Recent Cases</h6>
+              <div id="recentCases_w" class="list-group" style="max-height:240px; overflow:auto;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 3: Crime Record (inline) -->
+        <section id="step-crime" class="wizard-step d-none">
+          <!-- reuse crime form markup from crime.html (IDs must match app.js) -->
+          <div class="row">
+            <div class="col-md-8">
+              <div class="card mb-4 shadow-sm">
+                <div class="card-body">
+                  <h4 class="card-title">Add Crime Record</h4>
+                  <form id="crimeForm" onsubmit="submitCrime(event)">
+                    <div class="mb-3">
+                      <label class="form-label">Date</label>
+                      <input type="date" id="crimeDate" class="form-control" required>
+                      <div id="errorCrimeDate" class="form-text text-danger d-none"></div>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">Crime Type</label>
+                      <select id="crimeType" class="form-select" required>
+                        <option value="">Select type</option>
+                        <option>Theft</option>
+                        <option>Assault</option>
+                        <option>Cybercrime</option>
+                        <option>Burglary</option>
+                        <option>Robbery</option>
+                        <option>Vandalism</option>
+                        <option>Domestic Violence</option>
+                        <option>Traffic</option>
+                        <option>Murder</option>
+                        <option>Other</option>
+                      </select>
+                      <div id="errorCrimeType" class="form-text text-danger d-none"></div>
+                    </div>
+                    <h6 class="mt-3">Victim details</h6>
+                    <div id="victimsContainer"></div>
+                    <div class="mb-3">
+                      <button type="button" id="addVictimBtn" class="btn btn-sm btn-outline-secondary">+ Add Another Victim</button>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">Time</label>
+                      <input type="text" id="crimeTime" class="form-control" placeholder="e.g. 08:30 PM" required>
+                      <div id="errorCrimeTime" class="form-text text-danger d-none"></div>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">Location</label>
+                      <input type="text" id="crimeLocation" list="locationSuggestions" class="form-control" placeholder="Street, City or Coordinates" required>
+                      <datalist id="locationSuggestions">
+                        <option value="Coimbatore"></option>
+                        <option value="Karur"></option>
+                        <option value="Dharapuram"></option>
+                        <option value="Karaiyur, Dharapuram"></option>
+                        <option value="Near Town Hall"></option>
+                        <option value="Main St, City Center"></option>
+                        <option value="Bus Stand"></option>
+                        <option value="Railway Station"></option>
+                        <option value="Opposite Hospital"></option>
+                      </datalist>
+                      
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">Description (optional)</label>
+                      <textarea id="crimeDesc" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">Evidence (images, audio, documents)</label>
+                      <input type="file" id="crimeEvidence" class="form-control" multiple accept="image/*,audio/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+                      <div id="evidencePreview" class="mt-2 d-flex flex-wrap gap-2"></div>
+                      <div id="errorCrimeEvidence" class="form-text text-danger d-none"></div>
+                    </div>
+                    <input type="hidden" id="crimeId" value="">
+                    <div class="d-grid">
+                      <button class="btn btn-success" type="submit">Save Record</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card shadow-sm">
+                <div class="card-body">
+                  <h5 class="card-title">Recorded Crimes</h5>
+                  <p class="mb-3">Quick list while in the wizard.</p>
+                  <div id="crimesList"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 4: Case Management (inline) -->
+        <section id="step-case" class="wizard-step d-none">
+          <div class="row justify-content-center">
+            <div class="col-md-8">
+              <div class="card shadow-sm">
+                <div class="card-body">
+                  <h4 class="card-title">Create / Edit Case</h4>
+                  <div id="caseAudit" class="small text-muted mb-2"></div>
+                  <form id="caseForm" onsubmit="submitCase(event)">
+                    <div class="mb-3">
+                      <label class="form-label">Case ID</label>
+                      <input type="text" id="caseId" class="form-control" readonly placeholder="(will be generated)" />
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">Case Title</label>
+                      <input type="text" id="caseTitle" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">Investigation Officer</label>
+                      <input type="text" id="caseOfficer" class="form-control" placeholder="Officer name or badge" required>
+                    </div>
+                    <div class="row">
+                      <div class="col-md-4 mb-3">
+                        <label class="form-label">Status</label>
+                        <select id="caseStatus" class="form-select">
+                          <option value="Open">Open</option>
+                          <option value="Investigating">Investigating</option>
+                          <option value="Ongoing">Ongoing</option>
+                          <option value="Completed">Completed</option>
+                        </select>
+                      </div>
+                      <div class="col-md-4 mb-3">
+                        <label class="form-label">Priority</label>
+                        <select id="casePriority" class="form-select">
+                          <option value="Low">Low</option>
+                          <option value="Medium" selected>Medium</option>
+                          <option value="High">High</option>
+                          <option value="Critical">Critical</option>
+                        </select>
+                      </div>
+                      <div class="col-md-4 mb-3">
+                        <label class="form-label">Report Date</label>
+                        <input type="date" id="caseReportDate" class="form-control" />
+                      </div>
+                    </div>
+                    <div class="row">
+                      <div class="col-md-6 mb-3">
+                        <label class="form-label">Investigation Start</label>
+                        <input type="date" id="caseInvestigationStart" class="form-control" />
+                      </div>
+                      <div class="col-md-6 mb-3">
+                        <label class="form-label">Expected Resolution</label>
+                        <input type="date" id="caseExpectedResolution" class="form-control" />
+                      </div>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">Related Crime (optional)</label>
+                      <input type="text" id="caseRelatedCrime" class="form-control" placeholder="Crime id or description">
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">Notes</label>
+                      <textarea id="caseNotes" class="form-control" rows="4"></textarea>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">Location (optional)</label>
+                      <input type="text" id="caseLocation" list="locationSuggestions" class="form-control" placeholder="Street, City or coordinates">
+                      <datalist id="locationSuggestions"></datalist>
+                      <input type="hidden" id="caseLat" value="">
+                      <input type="hidden" id="caseLon" value="">
+                    </div>
+                    <div id="caseMap" style="height:220px; margin-bottom:12px; border:1px solid #e9ecef; border-radius:6px;"></div>
+                    <div class="d-grid">
+                      <button class="btn btn-success" id="saveCaseInline" type="button">Save Case</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Summary step removed per user request; saving handled from Crime/Case sections or Records/Cases pages -->
+
+      </div>
+
+      <!-- Guided step indicator and Prev/Next removed per request -->
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function(){
+        try { if (typeof window.initCaseMap === 'function') window.initCaseMap(); } catch(e){}
+        try {
+          const loc = document.getElementById('caseLocation');
+          if (loc) {
+            loc.addEventListener('change', function(){ if (typeof window.geocodeAndPan === 'function') window.geocodeAndPan(loc.value); });
+            loc.addEventListener('blur', function(){ if (typeof window.geocodeAndPan === 'function') window.geocodeAndPan(loc.value); });
+          }
+        } catch(e){}
+      });
+    </script>
+    <script src="js/wizard.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
